@@ -1,0 +1,27 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Itineraries - Open access via shareable links (no authentication required)
+    match /itineraries/{itineraryId} {
+
+      // Anyone can read any itinerary (needed for shareable links)
+      allow read: if true;
+
+      // Anyone can create an itinerary (no auth needed)
+      allow create: if request.resource.data.shareId is string
+                    && request.resource.data.shareId.size() == 12
+                    && request.resource.data.createdAt == request.time;
+
+      // Anyone can update an itinerary (collaborative editing via shared links)
+      // Prevent changing immutable fields (shareId, createdAt)
+      allow update: if request.resource.data.shareId == resource.data.shareId
+                    && request.resource.data.createdAt == resource.data.createdAt;
+
+      // Allow deletion only for itineraries less than 30 days old
+      // (prevents old spam from accumulating)
+      allow delete: if request.time < resource.data.createdAt + duration.value(30, 'd');
+    }
+  }
+}
