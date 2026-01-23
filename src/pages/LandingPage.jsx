@@ -1,7 +1,14 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Calendar, Share2, Heart, Clock, DollarSign, Sparkles } from 'lucide-react';
+import TemplateGrid from '../components/templates/TemplateGrid';
 
 export default function LandingPage() {
+  const navigate = useNavigate();
+
+  const handleSelectTemplate = (template) => {
+    navigate('/create', { state: { template } });
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-rose-50 via-white to-blush-50">
       {/* Simple Header */}
@@ -102,6 +109,25 @@ export default function LandingPage() {
               </p>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Browse Templates Section */}
+      <section className="bg-gradient-to-br from-blush via-rose-50 to-white py-20">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h3 className="text-3xl md:text-4xl font-playfair font-bold text-rose-900 mb-4">
+              Start with a Template
+            </h3>
+            <p className="text-xl text-slate-600 max-w-2xl mx-auto">
+              Not sure where to start? Choose from our curated date ideas and customize to your liking.
+            </p>
+          </div>
+
+          <TemplateGrid
+            onSelectTemplate={handleSelectTemplate}
+            maxDisplay={4}
+          />
         </div>
       </section>
 

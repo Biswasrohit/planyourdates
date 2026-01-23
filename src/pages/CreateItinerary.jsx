@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { ArrowLeft, Calendar, MapPin, Plus, Trash2, Save, Clock } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useItinerary } from '../context/ItineraryContext';
 import { createLocalDate } from '../utils/dateUtils';
+import { templateToFormData } from '../utils/templateUtils';
 
 const activityTypes = [
   { value: 'arrival', label: 'Arrival' },
@@ -17,30 +18,44 @@ const activityTypes = [
 
 export default function CreateItinerary() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { createItinerary } = useItinerary();
   const [loading, setLoading] = useState(false);
 
-  const [formData, setFormData] = useState({
-    title: '',
-    date: '',
-    description: '',
-    creatorName: '',
-    keyLocations: [{ name: '', address: '', shortNote: '' }],
-    activities: [
-      {
-        id: crypto.randomUUID(),
-        startTime: '',
-        endTime: '',
-        title: '',
-        type: 'activity',
-        location: { name: '', address: '', crossStreet: '', neighborhood: '', mapsUrl: '', stops: null },
-        notes: '',
-        tips: '',
-        budget: { estimated: null, actual: null, note: '' },
-      }
-    ],
-    budget: { estimated: { total: 0, breakdown: '' }, actual: { total: null, breakdown: null } },
-  });
+  // Initialize formData - check if template was passed via router state
+  const getInitialFormData = () => {
+    if (location.state?.template) {
+      return templateToFormData(location.state.template);
+    }
+
+    // Default empty formData
+    return {
+      title: '',
+      date: '',
+      description: '',
+      creatorName: '',
+      keyLocations: [{ name: '', address: '', shortNote: '' }],
+      activities: [
+        {
+          id: crypto.randomUUID(),
+          startTime: '',
+          endTime: '',
+          title: '',
+          type: 'activity',
+          location: { name: '', address: '', crossStreet: '', neighborhood: '', mapsUrl: '', stops: null },
+          notes: '',
+          tips: '',
+          budget: { estimated: null, actual: null, note: '' },
+        }
+      ],
+      budget: { estimated: { total: 0, breakdown: '' }, actual: { total: null, breakdown: null } },
+    };
+  };
+
+  const [formData, setFormData] = useState(getInitialFormData);
+
+  // Check if using a template
+  const isFromTemplate = Boolean(location.state?.template);
 
   const addKeyLocation = () => {
     setFormData(prev => ({
@@ -148,6 +163,15 @@ export default function CreateItinerary() {
           <ArrowLeft className="w-4 h-4" />
           Back to Home
         </Link>
+
+        {/* Template Banner */}
+        {isFromTemplate && (
+          <div className="card p-4 mb-6 bg-rose-50 border-2 border-rose-200">
+            <p className="text-sm text-rose-700">
+              <span className="font-semibold">Template loaded!</span> Feel free to customize any details below before saving your date.
+            </p>
+          </div>
+        )}
 
         <motion.div
           initial={{ opacity: 0, y: 20 }}
